@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Reports - {{ business.name }}{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'businesses:business_manage' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Reports</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <h2>Reports</h2>
+    <p class="text-muted">Generate and export reports for your business. All data is filtered to your business only.</p>
+
+    <form method="get" action="{% url 'reports:export' 'daily' %}" class="card p-4 shadow-sm mb-4" id="reportForm">
+        {% csrf_token %}
+        <input type="hidden" name="format" id="reportFormat" value="excel">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Report Type</label>
+                <select name="report_type" class="form-select" onchange="updateAction(this.value)" id="reportType">
+                    {% for code, label in report_types %}
+                    <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Start Date</label>
+                <input type="date" name="start_date" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">End Date</label>
+                <input type="date" name="end_date" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Service</label>
+                <select name="service" class="form-select">
+                    <option value="">All</option>
+                    {% for s in services %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Staff</label>
+                <select name="staff" class="form-select">
+                    <option value="">All</option>
+                    {% for st in staff %}
+                    <option value="{{ st.id }}">{{ st.user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+            <button type="button" class="btn btn-outline-secondary" onclick="exportReport('excel')">Export Excel</button>
+            <button type="button" class="btn btn-indigo" onclick="exportReport('pdf')">Export PDF</button>
+        </div>
+    </form>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Reports only contain data belonging to your business. Use filters to narrow by date, service, or staff.
+    </div>
+</div>
+
+<script>
+function updateAction(code) {
+    document.getElementById('reportForm').action = '{% url "reports:export" "daily" %}'.replace('daily', code);
+}
+function exportReport(fmt) {
+    document.getElementById('reportFormat').value = fmt;
+    document.getElementById('reportForm').submit();
+}
+</script>
+{% endblock %}

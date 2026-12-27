@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Customer Dashboard - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Welcome back, {{ user.first_name|default:user.username }}!</h5>
+            <p class="text-muted">Here's what's happening with your appointments and queue.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Appointments</div>
+                    <div class="h4">{{ total_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Upcoming</div>
+                    <div class="h4 text-primary">{{ upcoming.count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Completed</div>
+                    <div class="h4 text-success">{{ completed.count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Cancelled</div>
+                    <div class="h4 text-danger">{{ cancelled.count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0"><i class="bi bi-ticket-perforated me-2"></i>Active Queue Token</h5>
+        </div>
+        <div class="card-body">
+            {% if active_queue %}
+            <div class="text-center py-4">
+                <div class="token-badge mb-3">{{ active_queue.token_number }}</div>
+                <span class="badge bg-{% if active_queue.status == 'SERVING' %}warning{% elif active_queue.status == 'CALLED' %}info{% else %}primary{% endif %} fs-6">{{ active_queue.get_status_display }}</span>
+                <p class="mt-3"><strong>{{ active_queue.business.name }}</strong> - {{ active_queue.service.name }}</p>
+                <p><strong>Position:</strong> #{{ active_queue.queue_position }}</p>
+                <p><strong>Est. Wait:</strong> ~{{ active_queue.estimated_waiting_minutes }} minutes</p>
+                <p class="text-muted small">*Estimated wait is approximate, not guaranteed.</p>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-ticket-perforated fs-1 text-muted mb-3"></i>
+                <h5>No active queue token</h5>
+                <p class="text-muted">Join a walk-in queue to get a token.</p>
+                <a href="{% url 'queue:join' %}" class="btn btn-indigo">Join a Queue</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Upcoming Appointments</h5>
+        </div>
+        <div class="card-body">
+            {% if upcoming %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr><th>Ref</th><th>Business</th><th>Service</th><th>Date & Time</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in upcoming %}
+                        <tr>
+                            <td><span class="badge bg-dark">{{ a.booking_reference }}</span></td>
+                            <td>{{ a.business.name }}</td>
+                            <td>{{ a.service.name }}</td>
+                            <td>{{ a.appointment_date }} {{ a.start_time }}</td>
+                            <td><span class="badge bg-{% if a.status == 'CONFIRMED' %}info{% else %}warning{% endif %}">{{ a.get_status_display }}</span></td>
+                            <td><a href="{% url 'appointments:detail' a.pk %}" class="btn btn-sm btn-outline-indigo">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No upcoming appointments.</p>
+            <a href="{% url 'appointments:book' %}" class="btn btn-indigo">Book an Appointment</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if notifications %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Notifications</h5>
+            <a href="{% url 'notifications:list' %}" class="btn btn-sm btn-outline-indigo">View All</a>
+        </div>
+        <div class="list-group list-group-flush">
+            {% for n in notifications %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">{{ n.verb }}</h6>
+                        <p class="mb-1 text-muted small">{{ n.message }}</p>
+                        <small class="text-muted">{{ n.created_at }}</small>
+                    </div>
+                    {% if not n.is_read %}
+                    <span class="badge bg-danger">New</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

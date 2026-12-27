@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Join Walk-in Queue - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_redirect' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Join Walk-in Queue</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-4">Join Walk-in Queue</h5>
+            <p class="text-muted">No appointment? Get a queue token and wait your turn.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Select Business</label>
+                    <select name="business" class="form-select" required onchange="this.form.submit()">
+                        <option value="">-- Choose a business --</option>
+                        {% for b in businesses %}
+                        <option value="{{ b.id }}" {% if business and business.id == b.id %}selected{% endif %}>{{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if business %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Select Service</label>
+                    <select name="service" class="form-select" required>
+                        <option value="">-- Choose a service --</option>
+                        {% for s in services %}
+                        <option value="{{ s.id }}" {% if service and service.id == s.id %}selected{% endif %}>{{ s.name }} - ₹{{ s.price }} (~{{ s.duration_minutes }} min)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Your Name</label>
+                    <input type="text" name="customer_name" class="form-control" value="{{ request.user.get_full_name }}" placeholder="Enter your name">
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-indigo btn-lg py-2">Get Queue Token</button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

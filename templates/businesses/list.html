@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Businesses - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                    <li class="breadcrumb-item active">Businesses</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <h2 class="mb-4">Available Businesses</h2>
+    {% if businesses %}
+    <div class="row g-4">
+        {% for b in businesses %}
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                {% if b.logo %}
+                <img src="{{ b.logo.url }}" class="card-img-top" alt="{{ b.name }}" style="height:160px;object-fit:cover;">
+                {% else %}
+                <div class="bg-light text-indigo d-flex align-items-center justify-content-center card-img-top" style="height:160px;">
+                    <i class="bi bi-building fs-1"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ b.name }}</h5>
+                    <p class="text-muted small">{{ b.get_category_display }}</p>
+                    <p class="card-text">{{ b.description|truncatechars:100 }}</p>
+                    {% if b.address %}<p class="small text-muted"><i class="bi bi-geo-alt"></i> {{ b.address }}</p>{% endif %}
+                </div>
+                <div class="card-footer bg-white border-top">
+                    <a href="{% url 'businesses:business_detail' b.pk %}" class="btn btn-sm btn-outline-indigo w-100">View Services</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-building fs-1 text-muted mb-3"></i>
+        <h5>No businesses available</h5>
+        <p class="text-muted">No businesses are currently listed.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

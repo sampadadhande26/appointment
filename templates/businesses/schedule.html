@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Schedule - {{ business.name }}{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'businesses:business_manage' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Schedule & Holidays</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Business Hours</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Opening:</strong> {{ business.opening_time }}</p>
+            <p><strong>Closing:</strong> {{ business.closing_time }}</p>
+            <p class="text-muted small">Edit these in your business profile.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Holidays / Closed Dates</h5>
+            <a href="{% url 'businesses:holiday_add' %}" class="btn btn-sm btn-outline-indigo">+ Add Date</a>
+        </div>
+        <div class="card-body">
+            {% if holidays %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Date</th><th>Reason</th><th>Closed</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in holidays %}
+                        <tr>
+                            <td>{{ h.date }}</td>
+                            <td>{{ h.reason|default:'-' }}</td>
+                            <td><span class="badge bg-{% if h.is_closed %}danger{% else %}secondary{% endif %}">{% if h.is_closed %}Closed{% else %}Open{% endif %}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No holidays configured.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Staff</h5>
+        </div>
+        <div class="card-body">
+            {% if staff %}
+            <div class="row g-3">
+                {% for s in staff %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm p-3 mb-3">
+                        <h6>{{ s.user.get_full_name|default:s.user.username }}</h6>
+                        <p class="text-muted small">{{ s.position|default:'Staff' }}</p>
+                        <p class="text-muted small"><i class="bi bi-calendar-week"></i> Availability: manage per-day</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No staff members.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

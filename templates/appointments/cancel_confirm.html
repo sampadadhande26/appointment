@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Cancel Appointment - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Cancel Appointment</h5>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to cancel appointment <strong>{{ appointment.booking_reference }}</strong>?</p>
+                    <ul class="list-unstyled mb-4">
+                        <li><strong>Service:</strong> {{ appointment.service.name }}</li>
+                        <li><strong>Business:</strong> {{ appointment.business.name }}</li>
+                        <li><strong>Date:</strong> {{ appointment.appointment_date }} at {{ appointment.start_time }}</li>
+                    </ul>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Yes, Cancel</button>
+                        <a href="{% url 'appointments:detail' appointment.pk %}" class="btn btn-outline-secondary">No, Go Back</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

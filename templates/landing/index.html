@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}QueueEase - Smart Appointment &amp; Queue Management{% endblock %}
+{% block body_class %}bg-light{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="container text-center position-relative">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <span class="badge bg-light text-indigo text-uppercase small fw-bold mb-3 d-inline-block">Smart Queue &amp; Appointment System</span>
+                <h1 class="display-4 fw-bold mb-4">Say goodbye to long waiting lines.</h1>
+                <p class="lead mb-4 opacity-90">QueueEase helps businesses manage appointments and walk-in queues effortlessly. Book appointments, grab queue tokens, and track your waiting time in real time.</p>
+                <div class="d-grid d-md-flex justify-content-md-center gap-3">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4 py-3">
+                        <i class="bi bi-person-plus"></i> Join as Customer
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4 py-3">
+                        <i class="bi bi-building"></i> Register Your Business
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="section bg-light-gray">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-6 mx-auto text-center">
+                <h2 class="fw-bold mb-3">Everything you need to manage queues</h2>
+                <p class="text-muted">From booking to billing, QueueEase handles the full customer journey.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4 h-100">
+                    <div class="text-indigo mb-3"><i class="bi bi-calendar-check fs-1"></i></div>
+                    <h5>Online Appointments</h5>
+                    <p class="text-muted small">Customers browse services, pick staff and book available slots in minutes.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 h-100">
+                    <div class="text-indigo mb-3"><i class="bi bi-ticket-perforated fs-1"></i></div>
+                    <h5>Walk-in Queue Tokens</h5>
+                    <p class="text-muted small">Walk-in customers get a digital token and track their place in line live.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 h-100">
+                    <div class="text-indigo mb-3"><i class="bi bi-clock fs-1"></i></div>
+                    <h5>Real-time Waiting Time</h5>
+                    <p class="text-muted small">Estimated wait times based on queue position and service duration.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- How It Works -->
+<section class="section">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="fw-bold mb-3">How it works</h2>
+                <p class="text-muted">Simple steps for customers and businesses.</p>
+            </div>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="step-circle bg-indigo text-white rounded-circle mx-auto mb-3">1</div>
+                <h6>Choose a business</h6>
+                <p class="text-muted small">Browse nearby businesses and their services.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle bg-indigo text-white rounded-circle mx-auto mb-3">2</div>
+                <h6>Book or queue</h6>
+                <p class="text-muted small">Book an appointment slot or take a walk-in token.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle bg-indigo text-white rounded-circle mx-auto mb-3">3</div>
+                <h6>Track your turn</h6>
+                <p class="text-muted small">Watch your queue position and estimated wait time.</p>
+            </div>
+            <div class="col-md-3">
+                <div class="step-circle bg-indigo text-white rounded-circle mx-auto mb-3">4</div>
+                <h6>Done</h6>
+                <p class="text-muted small">Get served and leave a rating.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits -->
+<section class="section bg-light-gray">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="fw-bold mb-3">Why businesses love QueueEase</h2>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4 h-100 border-0 bg-white shadow-sm">
+                    <h5 class="fw-bold">Reduce no-shows</h5>
+                    <p class="text-muted small">Automatic confirmations and reminders keep customers showing up.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 h-100 border-0 bg-white shadow-sm">
+                    <h5 class="fw-bold">Staff efficiency</h5>
+                    <p class="text-muted small">Dashboards let staff check in, call, and complete customers fast.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 h-100 border-0 bg-white shadow-sm">
+                    <h5 class="fw-bold">Business insights</h5>
+                    <p class="text-muted small">Analytics and PDF/Excel reports for smarter decisions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section text-center bg-indigo text-white">
+    <div class="container py-5">
+        <h2 class="fw-bold mb-3">Ready to eliminate waiting lines?</h2>
+        <p class="mb-4 opacity-90">Join hundreds of businesses using QueueEase to delight their customers.</p>
+        <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-5 py-3 mb-3">Get Started Free</a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-5 py-3">Already have an account?</a>
+    </div>
+</section>
+{% endblock %}

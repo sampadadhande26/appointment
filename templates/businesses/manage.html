@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Manage {{ business.name }} - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_redirect' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Manage {{ business.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Business Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="text-muted small">Total Services</div>
+                        <div class="h4">{{ business.services.count }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="text-muted small">Staff Members</div>
+                        <div class="h4">{{ business.staff_members.count }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="text-muted small">Appointments</div>
+                        <div class="h4">{{ business.appointments.count }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="text-muted small">Queue Tokens</div>
+                        <div class="h4">{{ business.queue_entries.count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                <a href="{% url 'businesses:service_list' %}" class="btn btn-indigo flex-sm-fill">Manage Services</a>
+                <a href="{% url 'businesses:staff_list' %}" class="btn btn-outline-indigo flex-sm-fill">Manage Staff</a>
+                <a href="{% url 'businesses:schedule_list' %}" class="btn btn-outline-indigo flex-sm-fill">Schedule & Holidays</a>
+                <a href="{% url 'businesses:business_edit' %}" class="btn btn-outline-secondary flex-sm-fill">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

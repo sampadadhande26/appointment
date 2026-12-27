@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_redirect' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">My Appointments</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">My Appointments</h5>
+                <a href="{% url 'appointments:book' %}" class="btn btn-indigo">+ Book New Appointment</a>
+            </div>
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-auto">
+                    <label class="form-label visually-hidden">Filter by status</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All statuses</option>
+                        {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Business</th>
+                            <th>Service</th>
+                            <th>Staff</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td><span class="badge bg-dark">{{ appt.booking_reference }}</span></td>
+                            <td>{{ appt.business.name }}</td>
+                            <td>{{ appt.service.name }}</td>
+                            <td>{{ appt.staff.user.username|default:'Auto-assigned' }}</td>
+                            <td>{{ appt.appointment_date }} {{ appt.start_time }}</td>
+                            <td>
+                                <span class="badge bg-{% if appt.status == 'COMPLETED' %}success{% elif appt.status == 'CANCELLED' %}danger{% elif appt.status == 'CONFIRMED' %}info{% elif appt.status == 'PENDING' %}warning{% else %}secondary{% endif %}">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'appointments:detail' appt.pk %}" class="btn btn-sm btn-outline-indigo">View</a>
+                                {% if appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
+                                <a href="{% url 'appointments:cancel' appt.pk %}" class="btn btn-sm btn-outline-danger">Cancel</a>
+                                <a href="{% url 'appointments:reschedule' appt.pk %}" class="btn btn-sm btn-outline-warning">Reschedule</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+                <h5>No appointments found</h5>
+                <p class="text-muted">You haven't booked any appointments yet.</p>
+                <a href="{% url 'appointments:book' %}" class="btn btn-indigo">Book an Appointment</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

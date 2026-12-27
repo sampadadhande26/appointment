@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Add Holiday - {{ business.name }}{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Add Holiday / Closed Date</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date</label>
+                            <input type="date" name="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Reason</label>
+                            <input type="text" name="reason" class="form-control" placeholder="e.g. Public Holiday">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="is_closed" class="form-check-input" id="is_closed" checked>
+                            <label class="form-check-label" for="is_closed">Business is closed on this date</label>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-indigo">Save</button>
+                            <a href="{% url 'businesses:schedule_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

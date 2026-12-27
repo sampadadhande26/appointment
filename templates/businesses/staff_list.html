@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Staff - {{ business.name }}{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'businesses:business_manage' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Staff</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Staff Members</h2>
+        <a href="{% url 'businesses:staff_add' %}" class="btn btn-indigo">+ Add Staff</a>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if staff %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Name</th><th>Employee ID</th><th>Position</th><th>Services</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                <tr>
+                    <td>{{ s.user.get_full_name|default:s.user.username }}</td>
+                    <td>{{ s.employee_id|default:'-' }}</td>
+                    <td>{{ s.position|default:'-' }}</td>
+                    <td>
+                        {% for svc in s.assigned_services.all %}
+                        <span class="badge bg-light text-dark me-1">{{ svc.name }}</span>
+                        {% empty %}
+                        <span class="text-muted small">None</span>
+                        {% endfor %}
+                    </td>
+                    <td><span class="badge bg-{% if s.is_active %}success{% else %}secondary{% endif %}">{% if s.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-people fs-1 text-muted mb-3"></i>
+        <h5>No staff members</h5>
+        <p class="text-muted">Add staff to assign them to services and appointments.</p>
+        <a href="{% url 'businesses:staff_add' %}" class="btn btn-indigo">Add Staff</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

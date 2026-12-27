@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}My Queue Status - QueueEase{% endblock %}
+{% block extra_css %}
+<meta http-equiv="refresh" content="30">
+{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_redirect' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Live Queue Status</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if active %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Your Active Token</h5>
+                </div>
+                <div class="card-body text-center py-4">
+                    <div class="token-badge mb-3">{{ active.token_number }}</div>
+                    <div class="mb-3">
+                        <span class="badge bg-{% if active.status == 'SERVING' %}warning{% elif active.status == 'CALLED' %}info{% else %}primary{% endif %} fs-6">
+                            {{ active.get_status_display }}
+                        </span>
+                    </div>
+                    <p><strong>Business:</strong> {{ active.business.name }}</p>
+                    <p><strong>Service:</strong> {{ active.service.name }}</p>
+                    <p><strong>Queue Position:</strong> #{% if active.queue_position %}{{ active.queue_position }}{% else %}--{% endif %}</p>
+                    {% if active.status == 'WAITING' %}
+                    <p><strong>Estimated Waiting Time:</strong> approx. {{ active.estimated_waiting_minutes }} minutes</p>
+                    <p class="text-muted small">*Estimated wait is approximate, not guaranteed.</p>
+                    {% elif active.status == 'CALLED' %}
+                    <p class="text-warning fw-bold">Your turn is being called! Please proceed to the service counter.</p>
+                    {% elif active.status == 'SERVING' %}
+                    <p class="text-info fw-bold">You are currently being served.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h6 class="card-title mb-0">Need an appointment?</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">Prefer a scheduled visit? Book an appointment to skip the walk-in line.</p>
+                    <a href="{% url 'appointments:book' %}" class="btn btn-indigo w-100">Book Appointment</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-ticket-perforated fs-1 text-muted mb-3"></i>
+        <h5>No active queue token</h5>
+        <p class="text-muted">You are not currently in any walk-in queue.</p>
+        <a href="{% url 'queue:join' %}" class="btn btn-indigo">Join a Queue</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

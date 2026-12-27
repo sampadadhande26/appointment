@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard - QueueEase{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Staff Dashboard</h5>
+            <p class="text-muted">Welcome, {{ staff.user.get_full_name|default:staff.user.username }} - {{ business.name }}</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div class="h4">{{ todays_appointments.count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Waiting in Queue</div>
+                    <div class="h4 text-warning">{{ waiting_queue.count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Currently Serving</div>
+                    <div class="h4 text-info">{% if serving %}1{% else %}0{% endif %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Completed Today</div>
+                    <div class="h4 text-success">{{ completed_today }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Today's Appointments</h5>
+        </div>
+        <div class="card-body">
+            {% if todays_appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in todays_appointments %}
+                        <tr>
+                            <td>{{ a.start_time }}</td>
+                            <td>{{ a.customer.user.username }}</td>
+                            <td>{{ a.service.name }}</td>
+                            <td><span class="badge bg-{% if a.status == 'COMPLETED' %}success{% elif a.status == 'CHECKED_IN' %}info{% elif a.status == 'IN_PROGRESS' %}warning{% else %}secondary{% endif %}">{{ a.get_status_display }}</span></td>
+                            <td><a href="{% url 'appointments:detail' a.pk %}" class="btn btn-sm btn-outline-indigo">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No appointments scheduled for today.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Waiting Queue</h5>
+            {% if serving %}
+            <a href="{% url 'queue:complete_service' serving.pk %}" class="btn btn-success btn-sm">Complete Service</a>
+            <a href="{% url 'queue:mark_no_show' serving.pk %}" class="btn btn-danger btn-sm">No Show</a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if serving %}
+            <div class="alert alert-info">
+                <strong>Currently Serving:</strong> {{ serving.token_number }} - {{ serving.customer_name }} ({{ serving.service.name }})
+            </div>
+            {% endif %}
+            {% if waiting_queue %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Token</th><th>Customer</th><th>Service</th><th>Position</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for w in waiting_queue %}
+                        <tr>
+                            <td><span class="badge bg-dark">{{ w.token_number }}</span></td>
+                            <td>{{ w.customer_name }}</td>
+                            <td>{{ w.service.name }}</td>
+                            <td>#{{ w.queue_position }}</td>
+                            <td>
+                                {% if not serving %}
+                                <form method="post" action="{% url 'queue:start_service' w.pk %}" class="d-inline me-1">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-indigo">Start</button>
+                                </form>
+                                {% endif %}
+                                <form method="post" action="{% url 'queue:mark_no_show' w.pk %}" class="d-inline" onsubmit="return confirm('Mark as no-show?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">No Show</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No customers waiting.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-white">
+            <h5 class="card-title mb-0">Upcoming Appointments</h5>
+        </div>
+        <div class="card-body">
+            {% if upcoming %}
+            <ul class="list-group list-group-flush">
+                {% for a in upcoming %}
+                <li class="list-group-item">
+                    {{ a.appointment_date }} {{ a.start_time }} - {{ a.customer.user.username }} - {{ a.service.name }}
+                    <span class="float-end badge bg-secondary">{{ a.get_status_display }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">No upcoming appointments.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

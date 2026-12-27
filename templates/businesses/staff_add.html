@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Add Staff - {{ business.name }}{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Add Staff Member</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">Select an existing staff account to assign to this business.</p>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Staff Member</label>
+                            <select name="user" class="form-select" required>
+                                <option value="">-- Select a staff account --</option>
+                                {% for u in available_users %}
+                                <option value="{{ u.id }}">{{ u.username }} ({{ u.get_full_name|default:'' }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">Position</label>
+                                <input type="text" name="position" class="form-control" placeholder="e.g. Senior Stylist">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">Employee ID</label>
+                                <input type="text" name="employee_id" class="form-control" placeholder="e.g. EMP-001">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-indigo">Add Staff</button>
+                            <a href="{% url 'businesses:staff_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                    {% if not available_users %}
+                    <div class="alert alert-info mt-3">
+                        No unassigned staff accounts available. Ask users to register as Staff first.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

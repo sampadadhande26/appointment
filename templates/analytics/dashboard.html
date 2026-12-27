@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - {{ business.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.chart-container { position: relative; height: 300px; width: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'businesses:business_manage' %}">Manage Business</a></li>
+                    <li class="breadcrumb-item active">Analytics</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center">
+                <div class="card-body">
+                    <div class="text-muted small">Total Appointments</div>
+                    <div class="h3 mb-0">{{ total_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center" style="background:linear-gradient(135deg,#20c997,#12a17f);">
+                <div class="card-body">
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div class="h3 mb-0">{{ today_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center" style="background:linear-gradient(135deg,#ffb703,#e85d04);">
+                <div class="card-body">
+                    <div class="text-muted small">Upcoming</div>
+                    <div class="h3 mb-0">{{ upcoming_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center" style="background:linear-gradient(135deg,#00b4d8,#0077b6);">
+                <div class="card-body">
+                    <div class="text-muted small">Completed</div>
+                    <div class="h3 mb-0">{{ completed_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center" style="background:linear-gradient(135deg,#ef233c,#d90429);">
+                <div class="card-body">
+                    <div class="text-muted small">Cancelled</div>
+                    <div class="h3 mb-0">{{ cancelled_appointments }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card card-stats text-center" style="background:linear-gradient(135deg,#8338ec,#3a0ca3);">
+                <div class="card-body">
+                    <div class="text-muted small">Avg Wait (min)</div>
+                    <div class="h3 mb-0">{{ avg_waiting }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-lg-2">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Customers</div>
+                    <div class="h5 mb-0">{{ total_customers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Active Staff</div>
+                    <div class="h5 mb-0">{{ active_staff }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-lg-2">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Walk-ins</div>
+                    <div class="h5 mb-0">{{ walk_in_customers }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white"><h6 class="card-title mb-0">Daily Appointment Trends</h6></div>
+                <div class="card-body"><div class="chart-container"><canvas id="dailyChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white"><h6 class="card-title mb-0">Monthly Booking Statistics</h6></div>
+                <div class="card-body"><div class="chart-container"><canvas id="monthlyChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white"><h6 class="card-title mb-0">Appointment Status Distribution</h6></div>
+                <div class="card-body"><div class="chart-container"><canvas id="statusChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white"><h6 class="card-title mb-0">Popular Services</h6></div>
+                <div class="card-body"><div class="chart-container"><canvas id="serviceChart"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white"><h6 class="card-title mb-0">Staff Performance</h6></div>
+                <div class="card-body"><div class="chart-container"><canvas id="staffChart"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="card-title mb-0">Recent Bookings</h6>
+                    <a href="{% url 'appointments:my_appointments' %}" class="btn btn-sm btn-outline-indigo">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>
+                        {% for b in recent_bookings %}
+                        <tr>
+                            <td>{{ b.booking_reference }}</td>
+                            <td>{{ b.customer.user.username }}</td>
+                            <td>{{ b.service.name }}</td>
+                            <td>{{ b.appointment_date }} {{ b.start_time }}</td>
+                            <td><span class="badge bg-{% if b.status == 'COMPLETED' %}success{% elif b.status == 'CANCELLED' %}danger{% elif b.status == 'CONFIRMED' %}info{% else %}secondary{% endif %}">{{ b.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No recent bookings.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="card-title mb-0">Current Queue Activity</h6>
+                    <a href="{% url 'queue:status' %}" class="btn btn-sm btn-outline-indigo">Queue Management</a>
+                </div>
+                <div class="card-body">
+                    {% if serving_queue %}
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-info text-dark fs-5 me-2">Serving</span>
+                        <div><strong>{{ serving_queue.token_number }}</strong> - {{ serving_queue.customer_name }} ({{ serving_queue.service.name }})</div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-3">No customer currently being served.</p>
+                    {% endif %}
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Token</th><th>Customer</th><th>Position</th><th>Est. Wait</th></tr></thead>
+                        <tbody>
+                        {% for w in waiting_queue %}
+                        <tr>
+                            <td><span class="badge bg-dark">{{ w.token_number }}</span></td>
+                            <td>{{ w.customer_name }}</td>
+                            <td>#{{ w.queue_position }}</td>
+                            <td>~{{ w.estimated_waiting_minutes }} min</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No waiting customers.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' }, title: { display: false } } };
+new Chart(document.getElementById('dailyChart').getContext('2d'), { type: 'bar', data: { labels: {{ daily_labels|safe }}, datasets: [{ label: 'Appointments', data: {{ daily_data|safe }}, backgroundColor: '#4f46e5' }] }, options: commonOptions });
+new Chart(document.getElementById('monthlyChart').getContext('2d'), { type: 'line', data: { labels: {{ monthly_labels|safe }}, datasets: [{ label: 'Bookings', data: {{ monthly_data|safe }}, borderColor: '#20c997', fill: false, tension: 0.3 }] }, options: commonOptions });
+new Chart(document.getElementById('statusChart').getContext('2d'), { type: 'doughnut', data: { labels: {{ status_labels|safe }}, datasets: [{ data: {{ status_data|safe }}, backgroundColor: ['#4f46e5','#20c997','#ffb703','#ef233c','#8338ec','#00b4d8'] }] }, options: commonOptions });
+new Chart(document.getElementById('serviceChart').getContext('2d'), { type: 'bar', data: { labels: {{ service_labels|safe }}, datasets: [{ label: 'Bookings', data: {{ service_data|safe }}, backgroundColor: '#3a0ca3' }] }, options: commonOptions });
+new Chart(document.getElementById('staffChart').getContext('2d'), { type: 'bar', data: { labels: {{ staff_labels|safe }}, datasets: [{ label: 'Completed', data: {{ staff_data|safe }}, backgroundColor: '#0077b6' }] }, options: commonOptions });
+</script>
+{% endblock %}

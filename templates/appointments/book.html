@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment - QueueEase{% endblock %}
+{% block extra_css %}
+<style>
+.slot { display:inline-block; padding:6px 10px; margin:4px; border:1px solid #dee2e6; border-radius:8px; background:#fff; cursor:pointer; font-size:0.85rem; text-decoration:none; color:#495057; }
+.slot:hover { border-color:#4f46e5; color:#4f46e5; background:#eef2ff; }
+.slot.selected { border-color:#4f46e5; background:#4f46e5; color:#fff; }
+.slot.disabled { opacity:0.5; cursor:not-allowed; background:#f8f9fa; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_redirect' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Book Appointment</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-4">Book Your Appointment</h5>
+
+            <form id="bookingForm" method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">1. Select Business</label>
+                    <select name="business" id="id_business" class="form-select" required onchange="this.form.submit()">
+                        <option value="">-- Choose a business --</option>
+                        {% for b in businesses %}
+                        <option value="{{ b.id }}" {% if business and business.id == b.id %}selected{% endif %}>{{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if business %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold">2. Select Service</label>
+                    <select name="service" id="id_service" class="form-select" required onchange="updateUrl()">
+                        <option value="">-- Choose a service --</option>
+                        {% for s in services %}
+                        <option value="{{ s.id }}" {% if service and service.id == s.id %}selected{% endif %}>{{ s.name }} - ₹{{ s.price }} ({{ s.duration_minutes }} min)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if service %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold">3. Select Staff (optional)</label>
+                    <select name="staff" id="id_staff" class="form-select" onchange="updateUrl()">
+                        <option value="">-- Automatic assignment --</option>
+                        {% for st in staff_members %}
+                        <option value="{{ st.id }}" {% if selected_staff == st.id %}selected{% endif %}>{{ st.user.username }} ({{ st.position }})</option>
+                        {% endfor %}
+                    </select>
+                    <p class="form-text mt-1">Leave as automatic for the business to assign an available staff member.</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">4. Select Date</label>
+                    <input type="date" name="date" id="id_date" class="form-control" value="{{ selected_date }}" required onchange="updateUrl()">
+                </div>
+
+                {% if selected_date_obj and available_slots is not None %}
+                <div class="mb-4">
+                    <label class="form-label fw-bold">5. Select Time Slot</label>
+                    <p class="form-text text-muted mb-2">Available slots for {{ service.name }} on {{ selected_date }}</p>
+                    <div id="slotsContainer">
+                        {% if available_slots %}
+                        {% for start, end in available_slots %}
+                        <a href="#" class="slot" data-start="{{ start|time:'H:i' }}" data-end="{{ end|time:'H:i' }}" onclick="selectSlot(this, '{{ start|time:'H:i' }}')">{{ start|time:'H:i' }} - {{ end|time:'H:i' }}</a>
+                        {% endfor %}
+                        {% else %}
+                        <span class="text-muted">No slots available for this date/staff. Try another date or staff member.</span>
+                        {% endif %}
+                    </div>
+                    <input type="hidden" name="start_time" id="selected_start_time">
+                    <input type="hidden" name="end_time" id="selected_end_time">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">6. Additional Notes (optional)</label>
+                    <textarea name="customer_notes" class="form-control" rows="2" placeholder="Any special requests..."></textarea>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-indigo btn-lg py-2" {% if not available_slots %}disabled{% endif %}>Confirm Appointment</button>
+                </div>
+                {% endif %}
+                {% endif %}
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateUrl() {
+    const business = document.getElementById('id_business').value;
+    const service = document.getElementById('id_service').value;
+    const staff = document.getElementById('id_staff').value;
+    const date = document.getElementById('id_date').value;
+    const params = new URLSearchParams();
+    if (business) params.set('business', business);
+    if (service) params.set('service', service);
+    if (staff) params.set('staff', staff);
+    if (date) params.set('date', date);
+    window.location.href = document.getElementById('bookingForm').action + '?' + params.toString();
+}
+
+function selectSlot(el, startTime) {
+    document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('selected_start_time').value = startTime;
+    const dur = {{ service.duration_minutes if service else 30 }};
+    const parts = startTime.split(':').map(Number);
+    const endMinutes = parts[0] * 60 + parts[1] + dur;
+    const endH = Math.floor(endMinutes / 60) % 24;
+    const endM = endMinutes % 60;
+    document.getElementById('selected_end_time').value = String(endH).padStart(2,'0') + ':' + String(endM).padStart(2,'0');
+}
+
+document.getElementById('id_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}
